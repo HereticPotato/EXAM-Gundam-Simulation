@@ -1,5 +1,5 @@
 const { createInstance } = require('./state');
-const { enforceBattleAreaLimit, destroyCard, effectivePilotDef } = require('./management');
+const { enforceBattleAreaLimit, destroyCard, effectivePilotDef, sendToZone } = require('./management');
 const { fireCardEffect, triggerEvent } = require('./effects');
 
 function matchesLinkCondition(pilotDef, linkCondition) {
@@ -122,7 +122,7 @@ function deployUnit(state, player, def, chooseToTrash, context = {}) {
 /** Deploys a Base (3-5); a Base already in the slot is bumped to trash untouched (11-5). */
 function deployBase(state, player, def) {
   const base = createInstance(def, player.id);
-  if (player.base) player.trash.push(player.base);
+  if (player.base) sendToZone(player.trash, player.base); // 11-5-2 + 5-17-2-5: a replaced token Base (EX Base) leaves the game instead of sitting in the trash
   player.base = base;
   fireCardEffect(state, player, base, 'deploy', {});
   return base;
@@ -133,7 +133,7 @@ function deployBase(state, player, def) {
  * creating a new one, since it's coming from the shield area, not the hand.
  */
 function becomeBase(state, player, instance) {
-  if (player.base) player.trash.push(player.base);
+  if (player.base) sendToZone(player.trash, player.base); // 11-5-2 + 5-17-2-5: a replaced token Base (EX Base) leaves the game instead of sitting in the trash
   instance.turnDeployed = state.turnNumber;
   player.base = instance;
   fireCardEffect(state, player, instance, 'deploy', {});

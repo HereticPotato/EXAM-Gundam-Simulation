@@ -6,6 +6,10 @@ const { activateSupport } = require('../rules/effects');
  * a per-card effectRefs.activateMain, so it's resolved generically here (see activateMainSource /
  * RESOLVERS.SUPPORT below) instead of needing an entry for every card number that has it. */
 function supportHandler(state, player, source, args) {
+  // The AI collects all of its usable abilities up front, then runs them one at a time. An earlier
+  // ability in that same list can rest this Unit first (e.g. as a cost), so re-check here instead of
+  // letting activateSupport throw 'Support requires an active Unit' and abort the whole game.
+  if (source.rested) return;
   activateSupport(source, args.target);
 }
 

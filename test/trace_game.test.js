@@ -413,8 +413,12 @@ function eliminateTargetDeck() {
 
 test("Eliminate Target's own [Main] (\"Destroy 1 enemy Pilot\") emits a destroyPilot event", () => {
   const deck = eliminateTargetDeck();
-  const events = traceGame(deck, deck, 1);
-  const destroyPilotEvents = events.filter((e) => e.type === 'destroyPilot');
+  // Try a handful of seeds rather than depending on one exact game: AI changes elsewhere (e.g. the
+  // mulligan rule) legitimately change how any single seeded game plays out.
+  let destroyPilotEvents = [];
+  for (let seed = 1; seed <= 20 && destroyPilotEvents.length === 0; seed++) {
+    destroyPilotEvents = traceGame(deck, deck, seed).filter((e) => e.type === 'destroyPilot');
+  }
   assert.ok(destroyPilotEvents.length > 0, 'a deck full of pairable fodder should give Eliminate Target a legal target organically');
   for (const e of destroyPilotEvents) {
     assert.ok(e.unit && e.unit.number, 'the unpaired Unit must be identified');

@@ -9631,8 +9631,13 @@ function qubeleyST13001AllyPaired(state, player, instance) {
   deployUnit(state, player, BIT_FUNNEL_TOKEN);
 }
 function qubeleyST13001ActivateMain(state, player, source, args) {
-  source.activationsUsed.tokenBattle = true;
+  // The AI picks this ability's targets/cost check up front, then runs its whole list of abilities one
+  // after another -- an earlier ability that turn can have spent the last active Resource or destroyed
+  // the token/target by the time this one runs, so re-check before paying instead of crashing.
   const activeResources = player.resourceArea.filter((r) => !r.rested);
+  if (activeResources.length < 1) return false;
+  if (!player.battleArea.includes(args.tokenUnit) || !opponentOf(state, player).battleArea.includes(args.target)) return false;
+  source.activationsUsed.tokenBattle = true;
   activeResources[0].rested = true;
   payAbilityCost(state, player, source, 1);
   resolveUnitBattleDamage(state, player, opponentOf(state, player), args.tokenUnit, args.target, {});

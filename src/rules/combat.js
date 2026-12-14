@@ -693,8 +693,12 @@ function fireDestroysEnemy(state, attackingPlayer, attacker, defender, defenderP
  */
 function applyBreach(state, defendingPlayer, amount, hooks, attacker) {
   if (defendingPlayer.base) {
-    dealDamage(defendingPlayer.base, amount, { isBattleDamage: true });
-    destroyAndFireEffect(state, defendingPlayer, defendingPlayer.base, { viaBattleDamage: true });
+    // Breach damage is enemy EFFECT damage, not battle damage (the Shield branch below already treats
+    // it that way). Flagging it as battle damage made it bypass effect-damage protection on a Base --
+    // e.g. Argama GD02-129's "can't receive enemy effect damage" (an effectDamageReduction buff that
+    // dealDamage only applies to non-battle damage).
+    dealDamage(defendingPlayer.base, amount, { isEnemyDamage: true, player: defendingPlayer });
+    destroyAndFireEffect(state, defendingPlayer, defendingPlayer.base, { viaBattleDamage: false });
   } else if (defendingPlayer.shields.length > 0) {
     // Shamblo ST11-006: "If another friendly (Marine) Unit is in play at the start of your
     // opponent's turn, during this turn, when a friendly shield area card receives enemy effect

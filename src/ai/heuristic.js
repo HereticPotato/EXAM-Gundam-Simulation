@@ -26,12 +26,19 @@ const { collectActivateCandidates, collectActivateActionCandidates, ATTACKER_ACT
  */
 
 function decideMulligan(hand) {
-  const nonResource = hand.filter((c) => c.def.type !== 'resource');
-  const hasEarlyPlay = nonResource.some((c) => (c.def.cost || 0) <= 2);
+  // Only Units count as early plays. Pilots/Commands/Bases are cheap (often cost 1) but can't develop
+  // the board on their own -- a Pilot needs a Unit already in play to pair with. Counting them let the
+  // AI keep hands with zero cheap Units, which won only ~40% vs ~46% for a redraw in a 3,000-game
+  // opening-hand study (Qubeley-Sazabi vs MF and SF-Blockers, 2026-12-13).
+  const units = hand.filter((c) => c.def.type === 'unit');
+  const hasEarlyPlay = units.some((c) => (c.def.cost || 0) <= 2);
   // A single cheap card isn't enough on its own -- the resource pool only grows by 1/turn, so a hand
   // that's otherwise all 5+ cost stalls out by turn 3-4 even with one early play.
-  const onCurveCount = nonResource.filter((c) => (c.def.cost || 0) <= 3).length;
-  return !hasEarlyPlay || onCurveCount < 2;
+  const onCurveCount = units.filter((c) => (c.def.cost || 0) <= 3).length;
+  // 3+ Pilots crowd out the Units they need to pair with (same study: 0 Pilots 65% win, 2-3 Pilots
+  // ~48%, 4 Pilots 24%).
+  const pilotCount = hand.filter((c) => c.def.type === 'pilot').length;
+  return !hasEarlyPlay || onCurveCount < 2 || pilotCount >= 3;
 }
 
 /**

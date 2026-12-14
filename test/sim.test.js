@@ -44,6 +44,17 @@ test('decideMulligan keeps an on-curve hand and mulligans one with no/insufficie
   assert.equal(decideMulligan([cheap, expensive, expensive, expensive, expensive]), true, 'only 1 on-curve card, stalls out');
 });
 
+test('decideMulligan does not count cheap Pilots as early plays, and redraws Pilot-heavy hands', () => {
+  const cheap = { def: { type: 'unit', cost: 1 } };
+  const onCurve = { def: { type: 'unit', cost: 3 } };
+  const expensive = { def: { type: 'unit', cost: 5 } };
+  const pilot = { def: { type: 'pilot', cost: 1 } };
+  assert.equal(decideMulligan([pilot, pilot, expensive, expensive, expensive]), true, 'two 1-cost Pilots are not early plays');
+  assert.equal(decideMulligan([pilot, onCurve, expensive, expensive, expensive]), true, 'no cheap Unit');
+  assert.equal(decideMulligan([cheap, onCurve, pilot, pilot, expensive]), false, '2 Pilots with a good Unit curve is a keep');
+  assert.equal(decideMulligan([cheap, onCurve, pilot, pilot, pilot]), true, '3+ Pilots crowd out Units');
+});
+
 test('runMainPhase deploys the highest-cost affordable Unit from hand', () => {
   const player = createPlayer(0);
   const state = createGame(player, createPlayer(1));
